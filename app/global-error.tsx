@@ -30,8 +30,8 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           padding: "2rem",
-          background: "#faf8f5",
-          color: "#1c1917",
+          background: "#f7f7f8",
+          color: "#141414",
           fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
           lineHeight: 1.6,
         }}
@@ -41,7 +41,7 @@ export default function GlobalError({
             HireTrack could not start this page
           </h1>
 
-          <p style={{ margin: "0 0 1.25rem", color: "#57534e" }}>
+          <p style={{ margin: "0 0 1.25rem", color: "#70707a" }}>
             Something failed before the application finished loading. Nothing
             was being saved, so your data is as you left it.
           </p>
@@ -50,10 +50,10 @@ export default function GlobalError({
             type="button"
             onClick={reset}
             style={{
-              border: "1px solid #1c1917",
-              background: "#1c1917",
-              color: "#faf8f5",
-              borderRadius: "0.5rem",
+              border: "1px solid #141414",
+              background: "#141414",
+              color: "#ffffff",
+              borderRadius: "0.625rem",
               padding: "0.5rem 1rem",
               fontSize: "0.9375rem",
               cursor: "pointer",
@@ -63,7 +63,7 @@ export default function GlobalError({
           </button>
 
           {error.digest ? (
-            <p style={{ marginTop: "1.5rem", fontSize: "0.8125rem", color: "#78716c" }}>
+            <p style={{ marginTop: "1.5rem", fontSize: "0.8125rem", color: "#8e8e96" }}>
               Reference <code>{error.digest}</code>
             </p>
           ) : null}

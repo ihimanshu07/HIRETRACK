@@ -7,19 +7,23 @@
 /*
  * HireTrack's tokens.
  *
- * Warm paper rather than white: a stone-tinted canvas, stone ink, and borders
- * that are warm grey instead of neutral. One accent — emerald — carries every
- * action, and the surface sits a shade brighter than the page so a card reads
- * as lifted without needing a shadow.
+ * A near-white page, ink-black actions, and colour kept almost entirely in
+ * soft pastel washes: the page is quiet and the gradients are the only warmth
+ * in it. One geometric sans does every job, from the 4rem headline to a table
+ * cell, so weight and size carry hierarchy instead of a second typeface.
  *
- * The six stage colours form a ramp up the accent hue, because the stages are
- * a sequence of increasing commitment: Wishlist is barely tinted, Interview is
+ * Buttons are black on light and white on dark, inverting rather than tinting,
+ * because an action should read as the firmest thing on the screen and no
+ * pastel can do that.
+ *
+ * The six stage colours climb one violet hue, because the stages are a
+ * sequence of increasing commitment: Wishlist is barely tinted, Interview is
  * the full accent. Two deliberate breaks:
  *
- *   - REJECTED steps out of the ramp into warm grey, never red. Rejection is
- *     the normal, high-volume outcome of a job search; alarming someone about
- *     a third of their own board is both ugly and unkind.
- *   - OFFER is the one amber note in the product. It is the thing the user is
+ *   - REJECTED steps out of the ramp into neutral grey, never red. Rejection
+ *     is the normal, high-volume outcome of a job search; alarming someone
+ *     about a third of their own board is both ugly and unkind.
+ *   - OFFER is the one warm note in the product. It is the thing the user is
  *     working toward, so it is the only element allowed to break the hue.
  *
  * Stage colours are used for marks (dots, bars, fills) and never for text:
@@ -31,20 +35,29 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-instrument-serif);
-  --font-display: var(--font-instrument-serif);
-  /* shadcn's card and dialog titles. Sans: they are UI, not display. */
-  --font-heading: var(--font-inter);
+  /*
+   * One family, four jobs. Plus Jakarta Sans is geometric enough to hold a
+   * headline at extrabold and even enough to set a dense table at 400, which
+   * is why there is no second face here to pair it with.
+   */
+  --font-sans: var(--font-jakarta);
+  --font-serif: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
+  --font-heading: var(--font-jakarta);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  /* The warm surface scale, named for what it is rather than what it does. */
+  /* The surface scale, named for what it is rather than what it does. */
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-subtle: var(--subtle);
   --color-strong: var(--strong);
   --color-faint: var(--faint);
 
+  /* The pastel washes. Decoration only: nothing is encoded in them. */
+  --color-wash-aqua: var(--wash-aqua);
+  --color-wash-rose: var(--wash-rose);
+  --color-wash-coral: var(--wash-coral);
+  --color-wash-cream: var(--wash-cream);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -100,163 +113,182 @@
 }
 
 :root {
-  /* Warm paper. Lamplight rather than daylight. */
-  --background: #f9f8f5;
-  --foreground: #1c1917;
+  /* Near-white, very slightly cool. The washes supply all the colour. */
+  --background: #f7f7f8;
+  --foreground: #141414;
 
   --surface: #ffffff;
-  --raised: #fbf9f4;
-  --subtle: #e8e3d8;
-  --strong: #d3ccbd;
-  --faint: #8a857c;
+  --raised: #fbfbfc;
+  --subtle: #ececef;
+  --strong: #d8d8de;
+  --faint: #8e8e96;
 
   --card: #ffffff;
-  --card-foreground: #1c1917;
+  --card-foreground: #141414;
   --popover: #ffffff;
-  --popover-foreground: #1c1917;
+  --popover-foreground: #141414;
 
-  /* Emerald. Every action in the product is this colour. */
-  --primary: #059669;
+  /* Ink. Every action in the product is this colour. */
+  --primary: #141414;
   --primary-foreground: #ffffff;
 
-  --secondary: #fbf9f4;
-  --secondary-foreground: #44403c;
+  --secondary: #f2f2f4;
+  --secondary-foreground: #2a2a2e;
 
-  --muted: #f3f0e9;
-  --muted-foreground: #57534e;
+  --muted: #f2f2f4;
+  --muted-foreground: #70707a;
 
-  /* The hover/selected wash: the accent at paper weight. */
-  --accent: #e7f4ee;
-  --accent-foreground: #04704f;
+  /* The hover/selected wash: the accent hue at paper weight. */
+  --accent: #f0ecfb;
+  --accent-foreground: #4a2fb8;
 
-  --destructive: #be3f2c;
+  --destructive: #d64545;
 
-  --border: #e8e3d8;
-  --input: #d3ccbd;
-  --ring: #059669;
+  --border: #ececef;
+  --input: #d8d8de;
+  /* Violet, not ink: a focus ring has to be told apart from a border. */
+  --ring: #6d4aff;
+
+  /* The pastel washes, used only in gradients. */
+  --wash-aqua: #c2e8f0;
+  --wash-rose: #eda7b0;
+  --wash-coral: #f2a894;
+  --wash-cream: #fdf2ea;
 
   /* Increasing commitment, then the two breaks. */
-  --stage-wishlist: #a7d7c0;
-  --stage-applied: #7bc6a0;
-  --stage-assessment: #45a87c;
-  --stage-interview: #059669;
-  --stage-offer: #d98c00;
-  --stage-rejected: #b3ada3;
+  --stage-wishlist: #d9d2f5;
+  --stage-applied: #bcaef0;
+  --stage-assessment: #9b85e8;
+  --stage-interview: #6d4aff;
+  --stage-offer: #ff9a62;
+  --stage-rejected: #c2c2cb;
 
   /*
    * The funnel ramp: one hue, light to dark, four ordered steps.
    *
    * Separate from the six stage colours on purpose. Those are identity
    * marks — a dot beside a written stage name — and the lightest of them
-   * (#a7d7c0) sits at 1.60:1 against a white card, which is fine for a dot
+   * (#d9d2f5) sits at 1.45:1 against a white card, which is fine for a dot
    * and not fine for a bar whose length is the data. These four were picked
    * by running the ramp through a contrast and lightness validator until
    * every check passed: monotone lightness, a visible gap between steps, a
-   * single hue, and a light end that clears 2:1 on the card surface.
+   * single hue, and a light end that clears 2:1 on the card surface
+   * (measured: 2.24, 3.60, 6.67, 11.33).
    */
-  --funnel-1: #7cc4a2;
-  --funnel-2: #45a87c;
-  --funnel-3: #0b8560;
-  --funnel-4: #055f46;
+  --funnel-1: #b3a3ee;
+  --funnel-2: #8f75e4;
+  --funnel-3: #5f3fd4;
+  --funnel-4: #3d2490;
 
-  /* Charts inherit the same family, so analytics is not greyscale. */
-  --chart-1: #059669;
-  --chart-2: #d98c00;
-  --chart-3: #7c6bb0;
-  --chart-4: #3aa6b4;
-  --chart-5: #d4725c;
+  /* Charts take the wash palette, saturated enough to read as data. */
+  --chart-1: #6d4aff;
+  --chart-2: #ff9a62;
+  --chart-3: #ff7eb6;
+  --chart-4: #38bdb0;
+  --chart-5: #f5c84c;
 
+  /* 14px: the rounded-card idiom wants a radius you can clearly see. */
+  --radius: 0.875rem;
 
-  /* 12px: the pill-and-card idiom needs a radius you can actually see. */
-  --radius: 0.75rem;
-
-  --sidebar: #fbf9f4;
-  --sidebar-foreground: #1c1917;
-  --sidebar-primary: #059669;
+  --sidebar: #fbfbfc;
+  --sidebar-foreground: #141414;
+  --sidebar-primary: #141414;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e7f4ee;
-  --sidebar-accent-foreground: #04704f;
-  --sidebar-border: #e8e3d8;
-  --sidebar-ring: #059669;
+  --sidebar-accent: #f0ecfb;
+  --sidebar-accent-foreground: #4a2fb8;
+  --sidebar-border: #ececef;
+  --sidebar-ring: #6d4aff;
 }
 
 .dark {
   /*
    * Solid black, and a neutral scale on top of it.
    *
-   * Light mode is warm paper; dark mode is not its inverse. Pure black is a
-   * neutral, so warming the greys above it would read as a stain rather than
-   * as lamplight, and the whole scale is neutral to match the ground it sits
-   * on. Surfaces step up in small, even increments — #0b, #15, #222 — because
+   * Dark mode is not the light theme inverted, and it is not the light
+   * theme's charcoal section grown large either — both come out muddy. It is
+   * one flat black ground with nothing painted on it: the pastel wash that
+   * carries the light theme is simply not drawn here, because a four-colour
+   * gradient over black reads as a smear rather than as light.
+   *
+   * Surfaces step up in small, even increments — #0c, #16, #23 — because
    * against black a card has to separate on luminance alone: there is no
    * shadow to help it, and anything darker than the page is impossible.
+   *
+   * Buttons invert here: white on black, so an action is still the firmest
+   * thing on the screen.
    */
   --background: #000000;
-  --foreground: #f4f4f4;
+  --foreground: #f5f5f7;
 
-  --surface: #0b0b0b;
-  --raised: #151515;
-  --subtle: #222222;
-  --strong: #333333;
-  --faint: #868686;
+  --surface: #0c0c0e;
+  --raised: #16161a;
+  --subtle: #232327;
+  --strong: #35353b;
+  --faint: #8e8e98;
 
-  --card: #0b0b0b;
-  --card-foreground: #f4f4f4;
-  --popover: #111111;
-  --popover-foreground: #f4f4f4;
+  --card: #0c0c0e;
+  --card-foreground: #f5f5f7;
+  --popover: #16161a;
+  --popover-foreground: #f5f5f7;
 
-  --primary: #34d399;
-  --primary-foreground: #04231a;
+  --primary: #f5f5f7;
+  --primary-foreground: #141414;
 
-  --secondary: #151515;
-  --secondary-foreground: #f4f4f4;
+  --secondary: #16161a;
+  --secondary-foreground: #f5f5f7;
 
-  --muted: #141414;
-  --muted-foreground: #a3a3a3;
+  --muted: #141417;
+  --muted-foreground: #a0a0aa;
 
-  --accent: #0e2d22;
-  --accent-foreground: #6ee7b7;
+  --accent: #1e1a35;
+  --accent-foreground: #c6bbf7;
 
-  --destructive: #e26a55;
+  --destructive: #e8695f;
 
-  --border: #222222;
-  --input: #333333;
-  --ring: #34d399;
+  --border: #232327;
+  --input: #35353b;
+  --ring: #a692ff;
 
-  /* Same ramp, lifted so each step reads against black. */
-  --stage-wishlist: #2f6b55;
-  --stage-applied: #3d8f6c;
-  --stage-assessment: #4bb183;
-  --stage-interview: #34d399;
-  --stage-offer: #e8a93a;
-  --stage-rejected: #595959;
+  /* Kept for any solid tint that wants them; the hero wash is off here. */
+  --wash-aqua: #15303a;
+  --wash-rose: #3a2129;
+  --wash-coral: #3a2219;
+  --wash-cream: #26201c;
+
+  /* Same ramp, lifted so each step reads against charcoal. */
+  --stage-wishlist: #4a4470;
+  --stage-applied: #655ba3;
+  --stage-assessment: #8574d4;
+  --stage-interview: #a692ff;
+  --stage-offer: #ffa96b;
+  --stage-rejected: #5f5f68;
 
   /*
    * Dark mode steps the ramp the other way — darkest first, so "further
    * along the funnel" still means "more present" against a dark card. These
-   * are their own values, chosen and validated against #0b0b0b, not an
-   * inversion of the light ones.
+   * are their own values, chosen and validated against #0c0c0e, not an
+   * inversion of the light ones (measured: 2.75, 4.22, 6.92, 11.03).
    */
-  --funnel-1: #1f6e52;
-  --funnel-2: #2f9170;
-  --funnel-3: #4bb68e;
-  --funnel-4: #6fd7ad;
+  --funnel-1: #5e4a9f;
+  --funnel-2: #7b63d0;
+  --funnel-3: #9f8cec;
+  --funnel-4: #c6bbf7;
 
-  --chart-1: #34d399;
-  --chart-2: #e8a93a;
-  --chart-3: #a594d6;
-  --chart-4: #5cc4d1;
-  --chart-5: #e08a74;
+  --chart-1: #a692ff;
+  --chart-2: #ffb07f;
+  --chart-3: #ff9ec9;
+  --chart-4: #5ad3c6;
+  --chart-5: #ffd96b;
 
   /* The sidebar is the page, not a panel: one rule separates them. */
   --sidebar: #000000;
-  --sidebar-foreground: #f4f4f4;
-  --sidebar-primary: #34d399;
-  --sidebar-primary-foreground: #04231a;
-  --sidebar-accent: #0e2d22;
-  --sidebar-accent-foreground: #6ee7b7;
-  --sidebar-border: #222222;
-  --sidebar-ring: #34d399;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-primary: #f5f5f7;
+  --sidebar-primary-foreground: #141414;
+  --sidebar-accent: #2a2545;
+  --sidebar-accent-foreground: #c6bbf7;
+  --sidebar-border: #35353a;
+  --sidebar-ring: #a692ff;
 }
 
 @layer base {
@@ -288,16 +320,17 @@
   }
 
   /*
-   * Display type. Instrument Serif has one weight and a high contrast, so it
-   * wants to be large and set tight — at body size it is just a thin serif.
+   * Display type. The same face as everything else, taken to extrabold and
+   * tracked in hard — at this weight the geometry closes up and the line
+   * reads as one object, which is the whole effect a headline is after.
    */
   .display {
-    @apply font-display font-normal;
-    letter-spacing: -0.015em;
-    line-height: 1.02;
+    @apply font-display font-extrabold;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
   }
 
-  /* Long-form documentation reads in the serif at a comfortable measure. */
+  /* Long-form documentation reads at a comfortable measure. */
   .prose-reading {
     @apply text-[1.0625rem] leading-[1.75];
   }
@@ -319,29 +352,51 @@
 
 @utility pill {
   @apply rounded-full border border-border bg-surface px-4 py-1.5 text-sm transition-all duration-300;
-  box-shadow: 0 1px 2px rgb(28 25 23 / 0.06);
+  box-shadow: 0 1px 2px rgb(20 20 20 / 0.05);
 }
 
 /*
- * The accent glow, lifted from the reference: a pill does not change colour
- * on hover, it lights up. Two shadows — a tight ring and a wide bloom — read
- * as a glow rather than as a drop shadow.
+ * A pill does not change colour on hover, it lifts. The old build glowed in
+ * the accent here; with the accent now ink, a glow would read as a smudge,
+ * so the hover is a shadow that grows and a border that firms up instead.
  */
 @utility pill-glow {
   &:hover {
-    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+    border-color: var(--strong);
     box-shadow:
-      0 2px 6px rgb(28 25 23 / 0.08),
-      0 0 20px color-mix(in oklab, var(--primary) 30%, transparent),
-      0 0 44px color-mix(in oklab, var(--primary) 15%, transparent);
+      0 2px 6px rgb(20 20 20 / 0.08),
+      0 8px 24px rgb(20 20 20 / 0.06);
   }
 }
 
-/* The one gradient in the product, on the one button that matters most. */
-@utility accent-gradient {
-  background-image: linear-gradient(to right, var(--primary), #4cc36e, #a8e063);
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgb(4 60 40 / 0.35);
+/*
+ * The hero wash: cool on the left, warm on the right, full bleed.
+ *
+ * The one piece of colour at full strength in the product, and the reason
+ * every surface in front of it can stay plain white. Aqua and coral are set
+ * far enough apart to stay distinct through the blur and overlap across the
+ * middle, where they make the grey-mauve that holds the two halves together.
+ *
+ * Blurred past the point where any stop survives as an edge, so it reads as
+ * light falling on the page rather than as four shapes behind it.
+ */
+@utility hero-wash {
+  background-image:
+    radial-gradient(70rem 52rem at 6% 44%, var(--wash-aqua), transparent 68%),
+    radial-gradient(60rem 46rem at 58% 58%, var(--wash-rose), transparent 66%),
+    radial-gradient(68rem 50rem at 92% 40%, var(--wash-coral), transparent 70%),
+    radial-gradient(52rem 38rem at 34% 86%, var(--wash-cream), transparent 64%);
+  filter: blur(48px);
+}
+
+/*
+ * The dot grid over the wash: a faint ruled texture, the one nod to the
+ * paper a job search used to be kept on. White rather than grey, because
+ * over colour a dark dot reads as dirt and a light one as weave.
+ */
+@utility hero-dots {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.5) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 @keyframes rise {

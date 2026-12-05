@@ -116,7 +116,7 @@ export function SignupForm() {
 
       <Button
         type="submit"
-        className="accent-gradient w-full rounded-full hover:brightness-105"
+        className="w-full rounded-full"
         disabled={isPending}
       >
         {isPending ? "Creating your account…" : "Create account"}

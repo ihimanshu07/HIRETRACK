@@ -1,16 +1,21 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The page backdrop: a ruled dot grid that fades to nothing.
+ * The page backdrop: one gradient, edge to edge, with a dot grid over it.
  *
- * Two layers and no animation. The grid is the faintest possible nod to ruled
- * paper — the thing a job search used to be kept on — and it is masked to an
- * ellipse so it never reaches the edges of the viewport or sits behind the
- * footer. Over it, one soft wash of the accent gives the headline something to
- * sit on without becoming a gradient hero.
+ * Cool on the left and warm on the right, overlapping through the middle.
+ * It is the only place in the product where colour runs at full strength,
+ * which is what lets every surface in front of it stay plain white — the
+ * page reads as warm without a single tinted card.
  *
- * Nothing here moves. The only motion on the page is the sentence that
- * changes its own words, which is enough for one screen.
+ * The wash is pulled well past its container on all four sides so the blur
+ * never resolves into a cut edge; the parent clips it. The dots sit on top
+ * at the container's real bounds, because a texture that bleeds would show
+ * its own edge where the wash does not.
+ *
+ * Light mode only. Over black the same stops go muddy — a dim smear where
+ * the light theme gets light — so dark mode draws nothing and keeps its flat
+ * black ground.
  *
  * Decorative throughout: aria-hidden and pointer-events-none, carrying no
  * meaning that is not also written in words.
@@ -21,26 +26,8 @@ export function Backdrop({ className }: { className?: string }) {
       aria-hidden
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
     >
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(circle, var(--strong) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-          // Fades out well before the edges, so the grid reads as texture
-          // rather than as a pattern someone forgot to crop.
-          maskImage: "radial-gradient(ellipse 65% 55% at 50% 38%, #000 0%, transparent 72%)",
-          WebkitMaskImage: "radial-gradient(ellipse 65% 55% at 50% 38%, #000 0%, transparent 72%)",
-          opacity: 0.5,
-        }}
-      />
-
-      <div
-        className="absolute top-[-14rem] left-1/2 h-[42rem] w-[64rem] -translate-x-1/2"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 8%, transparent), transparent 68%)",
-        }}
-      />
+      <div className="hero-wash absolute -inset-32 dark:hidden" />
+      <div className="hero-dots absolute inset-0 dark:hidden" />
     </div>
   );
 }

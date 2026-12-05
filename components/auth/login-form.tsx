@@ -87,7 +87,7 @@ export function LoginForm() {
 
       <Button
         type="submit"
-        className="accent-gradient w-full rounded-full hover:brightness-105"
+        className="w-full rounded-full"
         disabled={isPending}
       >
         {isPending ? "Signing in…" : "Sign in"}

@@ -142,7 +142,7 @@ export function ResumeUpload({ hasResumes }: { hasResumes: boolean }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="accent-gradient rounded-full hover:brightness-105"
+        className="rounded-full"
       >
         <Plus className="size-4" aria-hidden />
         {hasResumes ? "Add resume" : "Add your first resume"}
@@ -185,7 +185,7 @@ export function ResumeUpload({ hasResumes }: { hasResumes: boolean }) {
                   }}
                   className={
                     mode === value
-                      ? "rounded-full bg-surface px-3.5 py-1.5 text-sm font-medium shadow-[0_1px_2px_rgb(28_25_23/0.08)]"
+                      ? "rounded-full bg-surface px-3.5 py-1.5 text-sm font-medium shadow-[0_1px_2px_rgb(20_20_20/0.07)]"
                       : "rounded-full px-3.5 py-1.5 text-sm text-muted-foreground hover:text-foreground"
                   }
                 >

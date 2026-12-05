@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         and it leaves the footer link room without pushing the fields down.
       */}
       <main className="relative z-10 flex flex-1 items-start justify-center px-6 pt-6 pb-20 sm:pt-[8vh]">
-        <div className="w-full max-w-[23rem] rounded-2xl border border-border bg-surface p-7 shadow-[0_1px_2px_rgb(28_25_23/0.06),0_12px_32px_-12px_rgb(28_25_23/0.12)]">
+        <div className="w-full max-w-[23rem] rounded-2xl border border-border bg-surface p-7 shadow-[0_1px_2px_rgb(20_20_20/0.05),0_16px_40px_-12px_rgb(20_20_20/0.1)] dark:shadow-none">
           {children}
         </div>
       </main>
