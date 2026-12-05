@@ -116,7 +116,7 @@ export function SignupForm() {
 
       <Button
         type="submit"
-        className="w-full rounded-full"
+        className="h-10 w-full rounded-full"
         disabled={isPending}
       >
         {isPending ? "Creating your account…" : "Create account"}

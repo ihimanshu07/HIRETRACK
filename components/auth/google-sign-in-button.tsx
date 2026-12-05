@@ -14,7 +14,16 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" variant="outline" className="w-full" disabled={pending}>
+    /* Sized and shaped to match the password submit above it: the two are
+       alternatives, so neither should look like the lesser option. The
+       border is the strong step, because at bg-background on a white card
+       the default hairline all but disappears. */
+    <Button
+      type="submit"
+      variant="outline"
+      className="h-10 w-full rounded-full border-strong"
+      disabled={pending}
+    >
       <GoogleMark />
       {pending ? "Redirecting to Google…" : "Continue with Google"}
     </Button>
