@@ -1,9 +1,9 @@
 import "server-only";
 
 import mammoth from "mammoth";
-import { PDFParse } from "pdf-parse";
 
 import type { ResumeSource } from "@/generated/prisma/enums";
+import { installPdfGlobals } from "@/lib/resumes/pdf-globals";
 import {
   MAX_RESUME_CHARS,
   MIN_RESUME_CHARS,
@@ -53,6 +53,21 @@ function tidy(raw: string): string {
 }
 
 async function extractPdf(bytes: Uint8Array): Promise<string> {
+  /*
+   * Imported here, not at the top of the file, and in this order.
+   *
+   * pdf.js reads `DOMMatrix` while its own module is still evaluating, so
+   * the globals have to exist before `pdf-parse` is loaded — and a static
+   * `import` cannot be preceded by a function call. See `pdf-globals.ts`:
+   * without this, every PDF upload on Vercel died with "DOMMatrix is not
+   * defined" before any byte was parsed.
+   *
+   * It also means a DOCX upload never pays to load pdf.js at all.
+   */
+  installPdfGlobals();
+
+  const { PDFParse } = await import("pdf-parse");
+
   const parser = new PDFParse({ data: bytes, verbosity: 0 });
 
   try {
