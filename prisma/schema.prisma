@@ -1,0 +1,318 @@
+// HireTrack — Prisma schema
+// Docs: https://www.prisma.io/docs/orm/v7
+//
+// Connection URL lives in prisma.config.ts (Prisma 7 no longer reads it from here).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+/// Declaration order is the board's left-to-right column order, so
+/// `ORDER BY status` in raw SQL already yields funnel order.
+enum ApplicationStatus {
+  WISHLIST
+  APPLIED
+  ONLINE_ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+enum ApplicationSource {
+  LINKEDIN
+  INDEED
+  REFERRAL
+  COMPANY_SITE
+  JOB_BOARD
+  RECRUITER
+  CAREER_FAIR
+  COLD_OUTREACH
+  OTHER
+}
+
+/// Where a match result's improvement suggestions came from. The scoring
+/// engine always produces its own; the optional LLM step replaces them.
+enum SuggestionSource {
+  RULES
+  LLM
+}
+
+/// How a resume's text reached us. Kept so the library can say "from a PDF"
+/// and so a re-extraction can be targeted if a parser is ever improved.
+enum ResumeSource {
+  PDF
+  DOCX
+  PASTED
+}
+
+enum ReminderType {
+  FOLLOW_UP
+  INTERVIEW
+  DEADLINE
+  OTHER
+}
+
+// ---------------------------------------------------------------------------
+// Auth (Auth.js / NextAuth core models — field names are adapter-mandated)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  /// bcrypt hash; null for accounts that only ever signed in with Google.
+  passwordHash  String?
+  /// IANA zone used to decide what "due today" means in the daily digest.
+  timezone      String    @default("UTC")
+  digestOptIn   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts     Account[]
+  sessions     Session[]
+  applications Application[]
+  shareLinks   ShareLink[]
+  resumes      ResumeVersion[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Domain
+// ---------------------------------------------------------------------------
+
+model Application {
+  id             String            @id @default(cuid())
+  userId         String
+  company        String
+  role           String
+  jobUrl         String?
+  location       String?
+  source         ApplicationSource @default(OTHER)
+  /// Annual figures in whole currency units (no cents).
+  salaryMin      Int?
+  salaryMax      Int?
+  salaryCurrency String            @default("USD")
+  /// Free-text label the user types on the application itself ("frontend-v3").
+  /// Distinct from the ResumeVersion library below, which holds real documents.
+  resumeVersion  String?
+  notes          String?
+  /// Null while the card is still in Wishlist.
+  appliedAt      DateTime?
+  status         ApplicationStatus @default(WISHLIST)
+  /// Sort key within a column. Dropping a card writes the midpoint of its
+  /// neighbours, so a reorder touches exactly one row.
+  position       Float             @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  /// Points at the most recent scoring run, so the board can show a score with
+  /// one join rather than a subquery per card. The full history lives in
+  /// `matchResults`; this is only a pointer into it.
+  latestMatchResultId String? @unique
+
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stageHistory      StageHistory[]
+  contacts          Contact[]
+  reminders         Reminder[]
+  matchResults      MatchResult[] @relation("ApplicationMatches")
+  latestMatchResult MatchResult?  @relation("ApplicationLatestMatch", fields: [latestMatchResultId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, position])
+  @@index([userId, appliedAt])
+  @@index([userId, source])
+  @@index([userId, company])
+}
+
+/// Append-only audit of every status change. Analytics (time per stage,
+/// funnel conversion) read this table, never Application.status alone.
+model StageHistory {
+  id            String             @id @default(cuid())
+  applicationId String
+  /// Null for the row written when the application is first created.
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  note          String?
+  changedAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, changedAt])
+  @@index([toStatus, changedAt])
+}
+
+model Contact {
+  id            String   @id @default(cuid())
+  applicationId String
+  name          String
+  role          String?
+  email         String?
+  linkedinUrl   String?
+  phone         String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model Reminder {
+  id             String       @id @default(cuid())
+  applicationId  String
+  type           ReminderType @default(FOLLOW_UP)
+  dueAt          DateTime
+  note           String?
+  completedAt    DateTime?
+  /// Set by the cron digest so one reminder is never emailed twice.
+  lastNotifiedAt DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@index([dueAt, completedAt])
+}
+
+model ShareLink {
+  id           String    @id @default(cuid())
+  userId       String
+  /// Opaque, high-entropy, URL-safe. Unique so lookup is a single index hit.
+  token        String    @unique
+  label        String?
+  expiresAt    DateTime?
+  /// Revocation is a soft delete, so an old link can be audited after the fact.
+  revokedAt    DateTime?
+  lastViewedAt DateTime?
+  viewCount    Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A resume in the user's library.
+///
+/// Stores the extracted plain text, never the uploaded file: the scorer only
+/// ever needs text, and keeping the binary would mean holding a document full
+/// of personal data for no purpose it could serve. The text is never logged.
+model ResumeVersion {
+  id        String       @id @default(cuid())
+  userId    String
+  /// What the user calls it — "frontend-v3", "data roles". Unique per user.
+  name      String
+  /// Extracted plain text. Treated as personal data: never written to logs.
+  text      String
+  source    ResumeSource @default(PASTED)
+  /// Original filename, for the library listing. Null for pasted text.
+  fileName  String?
+  /// Denormalised so the library can show a size without loading every text.
+  charCount Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matches MatchResult[]
+
+  @@unique([userId, name])
+  @@index([userId, createdAt])
+}
+
+/// One scoring run: this job description against this resume.
+///
+/// Everything needed to explain the number is stored alongside it — the two
+/// component scores, the per-skill breakdown, and the job description itself —
+/// because a score the user cannot interrogate is not worth showing them.
+model MatchResult {
+  id            String @id @default(cuid())
+  applicationId String
+  /// Nullable with SetNull: deleting a resume from the library must not erase
+  /// the scores already recorded against applications. `resumeName` keeps the
+  /// result readable after the resume itself is gone.
+  resumeVersionId String?
+  /// Snapshot of the resume's name at the time of scoring.
+  resumeName      String
+
+  /// 0–100, rounded. The headline number.
+  score Int
+  /// 0–1. Weighted share of the job's skills found in the resume (70% of score).
+  skillScore Float
+  /// 0–1. TF-IDF cosine similarity of the two full texts (30% of score).
+  similarityScore Float
+
+  /// Canonical skill ids found in both texts.
+  matchedSkills String[]
+  /// Canonical skill ids the job asks for and the resume does not show.
+  missingSkills String[]
+  /// At most five, ordered most useful first.
+  suggestions       String[]
+  suggestionsSource SuggestionSource @default(RULES)
+
+  /// Per-skill weights and hit/miss, so the UI can show its working.
+  breakdown Json
+
+  /// The job description this was scored against, capped at 10k characters.
+  /// Kept so a result can be re-read and reproduced, not just trusted.
+  jobDescription String
+
+  createdAt DateTime @default(now())
+
+  application   Application    @relation("ApplicationMatches", fields: [applicationId], references: [id], onDelete: Cascade)
+  resumeVersion ResumeVersion? @relation(fields: [resumeVersionId], references: [id], onDelete: SetNull)
+  /// Back-reference for Application.latestMatchResult.
+  latestFor     Application?   @relation("ApplicationLatestMatch")
+
+  @@index([applicationId, createdAt])
+  @@index([resumeVersionId])
+}

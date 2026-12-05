@@ -1,0 +1,367 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * HireTrack's tokens.
+ *
+ * Warm paper rather than white: a stone-tinted canvas, stone ink, and borders
+ * that are warm grey instead of neutral. One accent — emerald — carries every
+ * action, and the surface sits a shade brighter than the page so a card reads
+ * as lifted without needing a shadow.
+ *
+ * The six stage colours form a ramp up the accent hue, because the stages are
+ * a sequence of increasing commitment: Wishlist is barely tinted, Interview is
+ * the full accent. Two deliberate breaks:
+ *
+ *   - REJECTED steps out of the ramp into warm grey, never red. Rejection is
+ *     the normal, high-volume outcome of a job search; alarming someone about
+ *     a third of their own board is both ugly and unkind.
+ *   - OFFER is the one amber note in the product. It is the thing the user is
+ *     working toward, so it is the only element allowed to break the hue.
+ *
+ * Stage colours are used for marks (dots, bars, fills) and never for text:
+ * the ramp's lighter steps cannot carry text contrast, and colour is never the
+ * only carrier of meaning anyway — the stage name is always written.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-instrument-serif);
+  --font-display: var(--font-instrument-serif);
+  /* shadcn's card and dialog titles. Sans: they are UI, not display. */
+  --font-heading: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* The warm surface scale, named for what it is rather than what it does. */
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-strong: var(--strong);
+  --color-faint: var(--faint);
+
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-stage-wishlist: var(--stage-wishlist);
+  --color-stage-applied: var(--stage-applied);
+  --color-stage-assessment: var(--stage-assessment);
+  --color-stage-interview: var(--stage-interview);
+  --color-stage-offer: var(--stage-offer);
+  --color-stage-rejected: var(--stage-rejected);
+
+  /* The validated funnel ramp. See the note beside the values below. */
+  --color-funnel-1: var(--funnel-1);
+  --color-funnel-2: var(--funnel-2);
+  --color-funnel-3: var(--funnel-3);
+  --color-funnel-4: var(--funnel-4);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.67);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.67);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root {
+  /* Warm paper. Lamplight rather than daylight. */
+  --background: #f9f8f5;
+  --foreground: #1c1917;
+
+  --surface: #ffffff;
+  --raised: #fbf9f4;
+  --subtle: #e8e3d8;
+  --strong: #d3ccbd;
+  --faint: #8a857c;
+
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  /* Emerald. Every action in the product is this colour. */
+  --primary: #059669;
+  --primary-foreground: #ffffff;
+
+  --secondary: #fbf9f4;
+  --secondary-foreground: #44403c;
+
+  --muted: #f3f0e9;
+  --muted-foreground: #57534e;
+
+  /* The hover/selected wash: the accent at paper weight. */
+  --accent: #e7f4ee;
+  --accent-foreground: #04704f;
+
+  --destructive: #be3f2c;
+
+  --border: #e8e3d8;
+  --input: #d3ccbd;
+  --ring: #059669;
+
+  /* Increasing commitment, then the two breaks. */
+  --stage-wishlist: #a7d7c0;
+  --stage-applied: #7bc6a0;
+  --stage-assessment: #45a87c;
+  --stage-interview: #059669;
+  --stage-offer: #d98c00;
+  --stage-rejected: #b3ada3;
+
+  /*
+   * The funnel ramp: one hue, light to dark, four ordered steps.
+   *
+   * Separate from the six stage colours on purpose. Those are identity
+   * marks — a dot beside a written stage name — and the lightest of them
+   * (#a7d7c0) sits at 1.60:1 against a white card, which is fine for a dot
+   * and not fine for a bar whose length is the data. These four were picked
+   * by running the ramp through a contrast and lightness validator until
+   * every check passed: monotone lightness, a visible gap between steps, a
+   * single hue, and a light end that clears 2:1 on the card surface.
+   */
+  --funnel-1: #7cc4a2;
+  --funnel-2: #45a87c;
+  --funnel-3: #0b8560;
+  --funnel-4: #055f46;
+
+  /* Charts inherit the same family, so analytics is not greyscale. */
+  --chart-1: #059669;
+  --chart-2: #d98c00;
+  --chart-3: #7c6bb0;
+  --chart-4: #3aa6b4;
+  --chart-5: #d4725c;
+
+
+  /* 12px: the pill-and-card idiom needs a radius you can actually see. */
+  --radius: 0.75rem;
+
+  --sidebar: #fbf9f4;
+  --sidebar-foreground: #1c1917;
+  --sidebar-primary: #059669;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7f4ee;
+  --sidebar-accent-foreground: #04704f;
+  --sidebar-border: #e8e3d8;
+  --sidebar-ring: #059669;
+}
+
+.dark {
+  /*
+   * Solid black, and a neutral scale on top of it.
+   *
+   * Light mode is warm paper; dark mode is not its inverse. Pure black is a
+   * neutral, so warming the greys above it would read as a stain rather than
+   * as lamplight, and the whole scale is neutral to match the ground it sits
+   * on. Surfaces step up in small, even increments — #0b, #15, #222 — because
+   * against black a card has to separate on luminance alone: there is no
+   * shadow to help it, and anything darker than the page is impossible.
+   */
+  --background: #000000;
+  --foreground: #f4f4f4;
+
+  --surface: #0b0b0b;
+  --raised: #151515;
+  --subtle: #222222;
+  --strong: #333333;
+  --faint: #868686;
+
+  --card: #0b0b0b;
+  --card-foreground: #f4f4f4;
+  --popover: #111111;
+  --popover-foreground: #f4f4f4;
+
+  --primary: #34d399;
+  --primary-foreground: #04231a;
+
+  --secondary: #151515;
+  --secondary-foreground: #f4f4f4;
+
+  --muted: #141414;
+  --muted-foreground: #a3a3a3;
+
+  --accent: #0e2d22;
+  --accent-foreground: #6ee7b7;
+
+  --destructive: #e26a55;
+
+  --border: #222222;
+  --input: #333333;
+  --ring: #34d399;
+
+  /* Same ramp, lifted so each step reads against black. */
+  --stage-wishlist: #2f6b55;
+  --stage-applied: #3d8f6c;
+  --stage-assessment: #4bb183;
+  --stage-interview: #34d399;
+  --stage-offer: #e8a93a;
+  --stage-rejected: #595959;
+
+  /*
+   * Dark mode steps the ramp the other way — darkest first, so "further
+   * along the funnel" still means "more present" against a dark card. These
+   * are their own values, chosen and validated against #0b0b0b, not an
+   * inversion of the light ones.
+   */
+  --funnel-1: #1f6e52;
+  --funnel-2: #2f9170;
+  --funnel-3: #4bb68e;
+  --funnel-4: #6fd7ad;
+
+  --chart-1: #34d399;
+  --chart-2: #e8a93a;
+  --chart-3: #a594d6;
+  --chart-4: #5cc4d1;
+  --chart-5: #e08a74;
+
+  /* The sidebar is the page, not a panel: one rule separates them. */
+  --sidebar: #000000;
+  --sidebar-foreground: #f4f4f4;
+  --sidebar-primary: #34d399;
+  --sidebar-primary-foreground: #04231a;
+  --sidebar-accent: #0e2d22;
+  --sidebar-accent-foreground: #6ee7b7;
+  --sidebar-border: #222222;
+  --sidebar-ring: #34d399;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Ledger figures: same width everywhere, so columns of numbers line up. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings are set tight; the scale does the work, not extra weight. */
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /*
+   * Display type. Instrument Serif has one weight and a high contrast, so it
+   * wants to be large and set tight — at body size it is just a thin serif.
+   */
+  .display {
+    @apply font-display font-normal;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+  }
+
+  /* Long-form documentation reads in the serif at a comfortable measure. */
+  .prose-reading {
+    @apply text-[1.0625rem] leading-[1.75];
+  }
+
+  .prose-reading strong {
+    @apply font-semibold;
+  }
+
+  /*
+   * Inline code in prose: a literal value the reader might type or look for,
+   * such as a date format or an HTML attribute. Sized down slightly because
+   * a monospace face at the same point size reads a size larger than the
+   * text around it.
+   */
+  .prose-reading code {
+    @apply rounded border border-border bg-raised px-1 py-0.5 font-mono text-[0.8125em];
+  }
+}
+
+@utility pill {
+  @apply rounded-full border border-border bg-surface px-4 py-1.5 text-sm transition-all duration-300;
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.06);
+}
+
+/*
+ * The accent glow, lifted from the reference: a pill does not change colour
+ * on hover, it lights up. Two shadows — a tight ring and a wide bloom — read
+ * as a glow rather than as a drop shadow.
+ */
+@utility pill-glow {
+  &:hover {
+    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+    box-shadow:
+      0 2px 6px rgb(28 25 23 / 0.08),
+      0 0 20px color-mix(in oklab, var(--primary) 30%, transparent),
+      0 0 44px color-mix(in oklab, var(--primary) 15%, transparent);
+  }
+}
+
+/* The one gradient in the product, on the one button that matters most. */
+@utility accent-gradient {
+  background-image: linear-gradient(to right, var(--primary), #4cc36e, #a8e063);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(4 60 40 / 0.35);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
