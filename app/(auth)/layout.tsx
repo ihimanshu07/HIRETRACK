@@ -11,10 +11,14 @@ import { Backdrop } from "@/components/marketing/backdrop";
  * Same backdrop as the landing page, so arriving here does not feel like
  * leaving the product — but the form sits on a white card above it, which
  * keeps the fields on a plain surface where they belong.
+ *
+ * Nothing clips here. Backdrop clips its own bleed, and clipping again at
+ * this level silently cut the bottom off the card on a short window — with
+ * min-h-svh there is no scrollbar to reach what was cut.
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden">
+    <div className="relative flex min-h-svh flex-col">
       <Backdrop />
 
       <header className="relative z-10 flex h-16 items-center justify-between px-6">

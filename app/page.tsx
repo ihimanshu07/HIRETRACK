@@ -20,8 +20,10 @@ import { Button } from "@/components/ui/button";
 export default function HomePage() {
   return (
     /* The wash sits behind the header too, so the colour starts at the very
-       top of the window rather than under a white strip. */
-    <div className="relative flex flex-1 flex-col overflow-hidden">
+       top of the window rather than under a white strip. No overflow-hidden:
+       Backdrop clips its own bleed, and clipping here would cut off anything
+       taller than the window with no scrollbar to reach it. */
+    <div className="relative flex flex-1 flex-col">
       <Backdrop />
 
       <header className="relative z-20 mx-auto flex h-20 w-full max-w-[72rem] items-center justify-between gap-4 px-6">
