@@ -77,16 +77,39 @@ const serverEnvSchema = z
       })
       .default("false"),
 
-    /** Only read when MATCH_LLM_SUGGESTIONS is "true", and required then. */
+    /**
+     * Job-link import, optional model pass.
+     *
+     * Off unless this is literally "true". With it off, importing a job link
+     * still works: the page's schema.org JSON-LD, meta tags and visible text
+     * are read on this server, which is enough for most of the market. With
+     * it on, a page that published no structured data gets a second pass
+     * that sends that page's text — not the user's resume, and nothing about
+     * the user — to the Anthropic API.
+     *
+     * Separate from MATCH_LLM_SUGGESTIONS because the two send different
+     * things to a third party. One sends the applicant's resume; this one
+     * sends a public web page. A deployment may reasonably want the second
+     * without the first.
+     */
+    JOB_IMPORT_LLM: z
+      .enum(["true", "false"], {
+        message: 'JOB_IMPORT_LLM must be exactly "true" or "false"',
+      })
+      .default("false"),
+
+    /** Read when either model pass is "true", and required then. */
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
 
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   })
   .refine(
-    (value) => value.MATCH_LLM_SUGGESTIONS === "false" || Boolean(value.ANTHROPIC_API_KEY),
+    (value) =>
+      (value.MATCH_LLM_SUGGESTIONS === "false" && value.JOB_IMPORT_LLM === "false") ||
+      Boolean(value.ANTHROPIC_API_KEY),
     {
       message:
-        "ANTHROPIC_API_KEY is required when MATCH_LLM_SUGGESTIONS is \"true\". Leave the flag unset to run without a model.",
+        "ANTHROPIC_API_KEY is required when MATCH_LLM_SUGGESTIONS or JOB_IMPORT_LLM is \"true\". Leave both flags unset to run without a model.",
       path: ["ANTHROPIC_API_KEY"],
     },
   )
@@ -148,3 +171,14 @@ export const isCronConfigured = Boolean(env.CRON_SECRET);
  */
 export const isLlmSuggestionsConfigured =
   env.MATCH_LLM_SUGGESTIONS === "true" && Boolean(env.ANTHROPIC_API_KEY);
+
+/**
+ * Whether the optional model pass on job-link import is available.
+ *
+ * Both halves for the same reason as above: the flag is intent, the key is
+ * capability, and the schema refuses one without the other. Import itself
+ * does not depend on this — with it false the deterministic reader runs
+ * alone, which is the default and works on most job pages.
+ */
+export const isJobImportLlmConfigured =
+  env.JOB_IMPORT_LLM === "true" && Boolean(env.ANTHROPIC_API_KEY);

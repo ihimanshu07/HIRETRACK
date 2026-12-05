@@ -147,9 +147,62 @@ export default function GuidePage() {
               description:
                 "Set for you the first time the application reaches Applied or beyond. You can correct it by hand.",
             },
+            {
+              term: "Job description",
+              description:
+                "The posting itself. Filled in for you when you import a job link, and kept so you can score a résumé against it later without finding the advert again.",
+            },
             { term: "Notes", description: "Anything. Line breaks are kept." },
           ]}
         />
+      </GuideSection>
+
+      <GuideSection id="import" title="Importing a job from its link">
+        <p>
+          Typing the same six fields out of a job advert is the dullest part of
+          keeping a tracker honest, so you do not have to. On{" "}
+          <Link href="/applications/new">New application</Link>, paste the
+          posting&rsquo;s link and press <strong>Fetch details</strong>.
+        </p>
+
+        <Steps
+          items={[
+            {
+              title: "Paste the link",
+              body: "The address of the posting itself, not a search results page. A bare host works — you do not need to type https.",
+            },
+            {
+              title: "Pick a résumé, if you like",
+              body: "Choose one and the skill gap appears next to the result, before you save anything. It is the same score you would get from Resume Match, so you can decide whether the job is worth the evening.",
+            },
+            {
+              title: "Check it, then save",
+              body: "Nothing is written until you press Add. The import fills the form in; everything in it is yours to correct first.",
+            },
+          ]}
+        />
+
+        <p>
+          How much comes back depends on the advert. Many employers publish
+          their postings in a format search engines read, and when they do the
+          title, the company, the location and the pay are taken straight from
+          what the employer wrote. When they do not, the fields are read off
+          the page as best they can be, and anything that could not be found is
+          named so you know what still needs typing.
+        </p>
+
+        <Note>
+          Pay is always stored as a yearly figure. An advert quoting an hourly
+          rate, a monthly salary or <strong>12 LPA</strong> is converted, so
+          two cards sitting next to each other on the board can be compared.
+        </Note>
+
+        <p>
+          Some of the big job boards refuse to be read by anything that is not
+          a person with a browser. There is nothing to be done about that from
+          this side: open the posting, copy the description, and paste it into
+          the job description box. Everything else works the same afterwards.
+        </p>
       </GuideSection>
 
       <GuideSection id="stages" title="The six stages">

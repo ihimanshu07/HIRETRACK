@@ -47,6 +47,7 @@ export default async function EditApplicationPage({ params }: PageProps<"/applic
           salaryMax: application.salaryMax?.toString() ?? "",
           salaryCurrency: application.salaryCurrency,
           resumeVersion: application.resumeVersion ?? "",
+          jobDescription: application.jobDescription ?? "",
           notes: application.notes ?? "",
           appliedAt: toDateInputValue(application.appliedAt),
         }}

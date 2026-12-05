@@ -138,7 +138,11 @@ export default async function ApplicationDetailPage({
 
           <ContactsSection applicationId={application.id} contacts={application.contacts} />
 
-          <MatchSection applicationId={application.id} userId={user.id} />
+          <MatchSection
+            applicationId={application.id}
+            userId={user.id}
+            jobDescription={application.jobDescription}
+          />
 
           <RemindersSection
             applicationId={application.id}

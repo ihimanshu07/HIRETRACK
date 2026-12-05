@@ -7,6 +7,7 @@ export const GUIDE_SECTIONS = [
   { id: "what-it-is", title: "What HireTrack is" },
   { id: "first-five-minutes", title: "Your first five minutes" },
   { id: "an-application", title: "What an application holds" },
+  { id: "import", title: "Importing a job from its link" },
   { id: "stages", title: "The six stages" },
   { id: "board", title: "Using the board" },
   { id: "history", title: "History" },

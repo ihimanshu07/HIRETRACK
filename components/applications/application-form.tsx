@@ -43,12 +43,19 @@ export type ApplicationFormProps = {
   defaultValues: ApplicationFormInput;
   /** Where Cancel goes back to. */
   cancelHref: string;
+  /**
+   * Run after a successful create, before navigating away. Used by the
+   * import flow to record the match it previewed. Failures are the hook's
+   * own business: the application is already saved by the time it runs.
+   */
+  onCreated?: (id: string) => Promise<void> | void;
 };
 
 export function ApplicationForm({
   applicationId,
   defaultValues,
   cancelHref,
+  onCreated,
 }: ApplicationFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -86,6 +93,11 @@ export function ApplicationForm({
 
       if (result.ok) {
         toast.success(isEditing ? "Application updated" : "Application added");
+
+        if (!applicationId && onCreated) {
+          await onCreated(result.data.id);
+        }
+
         router.push(`/applications/${result.data.id}`);
         return;
       }
@@ -282,6 +294,22 @@ export function ApplicationForm({
             Which CV you sent, so the analytics can compare them.
           </FieldDescription>
           <FieldError errors={[errors.resumeVersion]} />
+        </Field>
+
+        <Field data-invalid={Boolean(errors.jobDescription)}>
+          <FieldLabel htmlFor="jobDescription">Job description</FieldLabel>
+          <Textarea
+            id="jobDescription"
+            rows={8}
+            placeholder="Paste the responsibilities and requirements, or import them from the job link."
+            aria-describedby="jobDescription-hint"
+            aria-invalid={Boolean(errors.jobDescription)}
+            {...register("jobDescription")}
+          />
+          <FieldDescription id="jobDescription-hint">
+            Kept so you can score a resume against this posting without pasting it again.
+          </FieldDescription>
+          <FieldError errors={[errors.jobDescription]} />
         </Field>
 
         <Field data-invalid={Boolean(errors.notes)}>

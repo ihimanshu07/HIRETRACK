@@ -144,6 +144,11 @@ model Application {
   /// Free-text label the user types on the application itself ("frontend-v3").
   /// Distinct from the ResumeVersion library below, which holds real documents.
   resumeVersion  String?
+  /// The posting itself, as text. Filled by job-link import or pasted by the
+  /// user, capped at 10k characters by the Zod schema. Kept on the
+  /// application rather than only on a MatchResult so that re-scoring against
+  /// a different resume does not need the description typed in again.
+  jobDescription String?
   notes          String?
   /// Null while the card is still in Wishlist.
   appliedAt      DateTime?

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-import { ApplicationForm } from "@/components/applications/application-form";
+import { NewApplication } from "@/components/applications/new-application";
 import { requireUser } from "@/lib/auth/session";
+import { listResumes } from "@/lib/data/resumes";
 import type { ApplicationFormInput } from "@/lib/validations/application";
 
 export const metadata: Metadata = {
@@ -20,23 +21,35 @@ const EMPTY: ApplicationFormInput = {
   salaryMax: "",
   salaryCurrency: "USD",
   resumeVersion: "",
+  jobDescription: "",
   notes: "",
   appliedAt: "",
 };
 
 export default async function NewApplicationPage() {
-  await requireUser();
+  const user = await requireUser();
+
+  /*
+   * Only the id and the name: the importer needs a dropdown, not the resume
+   * text, and reading every document to render a select would be both slow
+   * and more personal data in the payload than the page requires.
+   */
+  const resumes = (await listResumes(user.id)).map((resume) => ({
+    id: resume.id,
+    name: resume.name,
+  }));
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">New application</h1>
         <p className="text-sm text-muted-foreground">
-          Only the company and role are required; fill in the rest as you learn it.
+          Paste a job link to fill this in automatically, or type it yourself — only the
+          company and role are required.
         </p>
       </header>
 
-      <ApplicationForm defaultValues={EMPTY} cancelHref="/applications" />
+      <NewApplication resumes={resumes} defaultValues={EMPTY} />
     </div>
   );
 }

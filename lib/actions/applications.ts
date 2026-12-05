@@ -139,6 +139,7 @@ export async function createApplicationAction(
           salaryMax: values.salaryMax,
           salaryCurrency: values.salaryCurrency,
           resumeVersion: values.resumeVersion,
+          jobDescription: values.jobDescription,
           notes: values.notes,
           appliedAt,
           position,
@@ -214,6 +215,7 @@ export async function updateApplicationAction(
           salaryMax: values.salaryMax ?? null,
           salaryCurrency: values.salaryCurrency,
           resumeVersion: values.resumeVersion ?? null,
+          jobDescription: values.jobDescription ?? null,
           notes: values.notes ?? null,
           appliedAt: values.appliedAt ?? transition?.appliedAt ?? existing.appliedAt,
           // Moving column puts the card at the end of its new one.

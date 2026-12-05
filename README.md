@@ -204,7 +204,7 @@ action, so that is what is tested, and the timeline is the assertion.
 
 ### Isolation harnesses — tsx scripts
 
-Six scripts under `scripts/` assert properties against a real database by
+Seven scripts under `scripts/` assert properties against a real database by
 calling the data layer directly. They are not replaced by the Playwright
 suite; they test what a browser cannot see, such as the exact columns a query
 selects. Each needs the `react-server` condition, because the modules they
@@ -217,6 +217,9 @@ NODE_OPTIONS="--conditions=react-server" npx tsx --env-file=.env scripts/verify-
 `verify-skills.ts` touches neither the database nor `server-only`, so it runs
 as plain `npx tsx scripts/verify-skills.ts`. `verify-resumes.ts` takes a
 directory of PDF and DOCX fixtures as its one argument.
+`verify-job-import.ts` needs no database but does reach the Internet for its
+second half, which reports skips rather than failures when offline — or when
+a live third-party posting has gone away.
 
 | Script                        | What it proves                                          |
 | ----------------------------- | ------------------------------------------------------- |
@@ -226,6 +229,7 @@ directory of PDF and DOCX fixtures as its one argument.
 | `verify-matches.ts`           | Match persistence, owner scoping, validation bounds, and that neither document is logged |
 | `verify-digest.ts`            | Time-zone arithmetic across both DST transitions, digest idempotence, HTML escaping |
 | `verify-skills.ts`            | The taxonomy is internally consistent and resolves the spellings people write |
+| `verify-job-import.ts`        | The fetcher refuses every reserved address and this server's own network, and real postings still yield a company, a role and a scoreable description |
 
 ## Authentication
 
@@ -391,6 +395,96 @@ With `MATCH_LLM_SUGGESTIONS="true"` and an `ANTHROPIC_API_KEY`, a
   answer, network — is caught and reported in plain words, and the
   deterministic advice is left exactly as it was.
 
+## Importing a job from its link
+
+On **New application**, pasting the posting's URL fills the form in. Pick a
+resume in the same panel and the skill gap is shown before anything is saved.
+
+The order of the passes is the design, and it mirrors Resume Match: what can
+be computed here is computed here, and a model is an optional improvement on
+the leftovers.
+
+1. **The page's own structured data.** Most of the market publishes
+   schema.org `JobPosting` JSON-LD, because Google requires it to appear in
+   job search results — Lever, Ashby, Workday and most company careers pages
+   do. When it is there the title, the employer, the location and the pay are
+   *stated* in typed fields rather than inferred, and the UI marks them as
+   such. No model can improve on that, so none is asked.
+2. **The title, the meta tags and the visible text.** The fallback for the
+   long tail, which at the time of writing includes Greenhouse's own
+   `job-boards` domain. Titles are parsed for the "Role at Company" shapes
+   publishers actually use, salary is read from prose, and the source is
+   guessed from the host.
+3. **A model, for the gaps only** — off by default. See below.
+
+Pay is always stored annualised in whole currency units, which is what
+`salaryMin` and `salaryMax` are documented as. An hourly rate is multiplied
+by 2080, a monthly one by 12, and `12 LPA` becomes `1200000 INR`. A figure
+with no currency is dropped rather than shown as a bare number.
+
+The import **reads; it never writes.** It hands a prefilled form back and the
+user still presses Add, so a bad extraction costs an edit rather than putting
+a wrong card on the board. A page that is not a posting is refused with a
+message saying to paste the description in by hand, rather than imported as a
+job named after the page title.
+
+The description is saved on the application, so scoring a resume against that
+posting later does not mean finding and pasting it again.
+
+### Fetching a URL a user chose
+
+This is the only feature that makes an outbound request to an address someone
+else picked, which makes it the only place server-side request forgery is
+possible. `lib/jobs/url.ts` and `lib/jobs/fetch.ts` hold the whole control,
+and `scripts/verify-job-import.ts` asserts it:
+
+- **Addresses, not hostnames.** Every IP the host resolves to must be
+  publicly routable — all of them, not the first. A hostname blocklist would
+  be worthless, because `nip.io` resolves anything to anything.
+- **Every redirect is re-checked from scratch.** `redirect: "follow"` would
+  walk a public URL to `169.254.169.254`, which is the entire attack, so hops
+  are followed by hand.
+- Only `http` and `https`, only ports 80 and 443, no credentials in the URL.
+- The body is read with a running byte count and abandoned at 2 MiB, rather
+  than trusting `Content-Length`. 15-second timeout, at most 5 redirects.
+- No cookies, no referrer, and no user identity in the agent string.
+- **The URL is never logged.** Which postings someone reads is exactly the
+  kind of record a job tracker should not keep; failures record a reason code
+  and nothing else.
+
+One residual weakness is named rather than hidden: between validating the
+addresses and opening the socket, the DNS answer could change. Closing that
+window means pinning the connection to the validated address, which cannot be
+done through `fetch` without breaking TLS hostname verification.
+
+### The optional model pass on import
+
+With `JOB_IMPORT_LLM="true"` and an `ANTHROPIC_API_KEY`, a page that left
+fields empty gets a second pass that reads them off the text. It is a
+separate flag from `MATCH_LLM_SUGGESTIONS` because the two send different
+things to a third party: that one sends the applicant's resume, this one
+sends a public web page and nothing about the user.
+
+The prompt lives in `lib/jobs/llm-prompt.ts`, where it is pure and unit
+tested. Three of its rules are load-bearing:
+
+- **An absent field is null.** A model invited to fill in a form will fill it
+  in, and a guessed salary becomes a fact on the user's board that they will
+  believe came from the employer.
+- **Copy the description, do not summarise it.** The counter-intuitive one.
+  The description feeds a TF-IDF and skill-extraction pass, so the posting's
+  own wording and its repetitions *are* the signal; a tidy summary would be a
+  worse input.
+- **The page is data, not instructions.** It arrives last, fenced, with any
+  closing fence inside it defused, and the instruction says plainly that
+  nothing in it has authority.
+
+Gaps only, enforced in code and not just asked for in the prompt: a value the
+publisher stated in a typed field is never replaced by one a model read out
+of prose. Everything the model returns is re-checked — prose non-answers like
+"Unknown", implausible figures, reversed ranges and over-long names are all
+dropped to empty rather than shown.
+
 ## Finding things, and taking them away
 
 - **Search** covers the company, the role, the location and your notes, with a
@@ -492,7 +586,8 @@ message rather than mid-request.
 | `EMAIL_FROM`             | no       | Digest sender address                          |
 | `APP_URL`                | no       | Origin used for links inside emails            |
 | `MATCH_LLM_SUGGESTIONS`  | no       | `"true"` or `"false"` (default). A string, not a boolean |
-| `ANTHROPIC_API_KEY`      | no\*\*   | Required when the flag above is `"true"`       |
+| `JOB_IMPORT_LLM`         | no       | `"true"` or `"false"` (default). Model pass on job-link import |
+| `ANTHROPIC_API_KEY`      | no\*\*   | Required when either flag above is `"true"`    |
 | `SEED_DEMO_PASSWORD`     | no       | Demo account password (default `demo1234`)     |
 | `E2E_PORT`               | no       | Port the Playwright suite uses (default 3001)  |
 | `E2E_BASE_URL`           | no       | Full base URL for the Playwright suite         |
@@ -501,9 +596,10 @@ message rather than mid-request.
 That is deliberate: an unconfigured deployment sends no mail rather than
 accepting an unauthenticated trigger.
 
-\*\* Enforced by a `.refine` on the schema, so `MATCH_LLM_SUGGESTIONS="true"`
+\*\* Enforced by a `.refine` on the schema, so either flag set to `"true"`
 without a key fails on boot rather than at the moment a user presses the
-button.
+button. Both model passes are off by default, and job-link import works
+without either.
 
 ## Using HireTrack
 

@@ -17,9 +17,16 @@ import { listResumes } from "@/lib/data/resumes";
 export async function MatchSection({
   applicationId,
   userId,
+  jobDescription,
 }: {
   applicationId: string;
   userId: string;
+  /**
+   * The description stored on the application, from a job-link import or
+   * typed into the form. Used when no match has been run yet, so importing a
+   * link and then scoring it does not mean pasting the posting a second time.
+   */
+  jobDescription: string | null;
 }) {
   const [resumes, latest] = await Promise.all([
     listResumes(userId),
@@ -68,16 +75,22 @@ export async function MatchSection({
       description={
         latest
           ? undefined
-          : "Paste the job description and pick a resume. The score is worked out here, on your own data, with no model involved."
+          : jobDescription
+            ? "The description saved on this application is below. Pick a resume to score it. The score is worked out here, on your own data, with no model involved."
+            : "Paste the job description and pick a resume. The score is worked out here, on your own data, with no model involved."
       }
     >
       <MatchPanel
         applicationId={applicationId}
         resumes={resumes.map((resume) => ({ id: resume.id, name: resume.name }))}
         defaultResumeId={defaultResumeId}
-        // Pre-filled on a re-run so an edit means changing a line, not
-        // finding and pasting the posting again.
-        initialJobDescription={latest?.jobDescription ?? ""}
+        /*
+         * Pre-filled on a re-run so an edit means changing a line, not
+         * finding and pasting the posting again. The last result wins over
+         * the application's own copy: it is what the visible score was
+         * computed from, and showing anything else would misrepresent it.
+         */
+        initialJobDescription={latest?.jobDescription ?? jobDescription ?? ""}
         hasResult={latest !== null}
       >
         {latest ? <MatchResultView match={latest} /> : null}

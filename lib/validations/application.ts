@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { APPLICATION_SOURCES, APPLICATION_STATUSES } from "@/lib/applications/constants";
+import { MAX_JOB_DESCRIPTION_CHARS } from "@/lib/matching/constants";
 
 /**
  * HTML inputs submit "" for anything the user left blank, so every optional
@@ -101,6 +102,12 @@ export const applicationSchema = z
       .length(3, "Use a 3-letter currency code")
       .default("USD"),
     resumeVersion: optionalText(80, "Resume version"),
+    /*
+     * The posting's own text, which job-link import fills in and the user can
+     * edit. Capped at the matcher's ceiling rather than an arbitrary number,
+     * so anything that saves here can be scored without being clipped again.
+     */
+    jobDescription: optionalText(MAX_JOB_DESCRIPTION_CHARS, "Job description"),
     notes: optionalText(5000, "Notes"),
     appliedAt: optionalDate,
   })
