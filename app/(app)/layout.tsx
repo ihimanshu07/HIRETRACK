@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { AppNav } from "@/components/app/app-nav";
+import { AppSidebar } from "@/components/app/app-sidebar";
+import { SIDEBAR_COOKIE } from "@/components/app/sidebar-cookie";
 import { ThemeButton } from "@/components/app/theme-button";
 import { UserMenu } from "@/components/app/user-menu";
 import { Wordmark } from "@/components/app/wordmark";
@@ -22,18 +25,11 @@ export const instant = false;
  * here on the server before any protected UI is rendered.
  */
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const user = await requireUser();
+  const [user, cookieStore] = await Promise.all([requireUser(), cookies()]);
 
   return (
     <div className="flex min-h-svh flex-col md:flex-row">
-      {/*
-        A margin, not a panel: tinted a shade off the page and separated by a
-        single rule, so the eye goes to the record and not to the furniture.
-      */}
-      <aside className="hidden w-56 shrink-0 flex-col gap-7 border-r bg-sidebar px-4 py-5 md:flex">
-        <Wordmark className="px-3" />
-        <AppNav />
-      </aside>
+      <AppSidebar defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === "1"} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b px-4 py-3 md:px-10">
