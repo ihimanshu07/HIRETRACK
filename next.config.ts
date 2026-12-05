@@ -14,6 +14,29 @@ const nextConfig: NextConfig = {
    * optional native bits that must not be traced into the bundle.
    */
   serverExternalPackages: ["pdf-parse", "pdfjs-dist", "mammoth"],
+
+  /*
+   * pdf.js loads its worker with `import(`${url}`)` — a computed specifier
+   * that output file tracing cannot follow, so only `pdf.mjs` was ever
+   * copied into the Lambda and every upload failed with "Setting up fake
+   * worker failed". That surfaced to the user as "That file could not be
+   * opened", which blamed their resume for a missing file of ours.
+   *
+   * The key is a route glob, so it is deliberately global: a narrower one
+   * would silently stop matching the day another route imports the upload
+   * action, and this failure mode is expensive to find.
+   *
+   * Only the worker is listed. pdf.js reads `standardFontDataUrl`,
+   * `cMapUrl` and `wasmUrl` from the caller alone, and pdf-parse leaves all
+   * three unset, so pdfjs-dist/standard_fonts, cmaps, wasm and iccs are
+   * never opened at runtime — verified by hiding each one locally.
+   */
+  outputFileTracingIncludes: {
+    "/**": [
+      "node_modules/pdfjs-dist/package.json",
+      "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    ],
+  },
   experimental: {
     serverActions: {
       /*

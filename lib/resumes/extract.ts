@@ -27,7 +27,10 @@ export type ExtractionFailure =
   | "unsupported-type"
   | "empty"
   | "too-short"
-  | "unreadable";
+  | "encrypted"
+  | "unreadable"
+  /** Our fault, not the file's. The upload is worth retrying. */
+  | "server";
 
 export type ExtractionResult =
   | { ok: true; text: string; source: ResumeSource; truncated: boolean }
@@ -50,6 +53,38 @@ function tidy(raw: string): string {
     // Three or more newlines is a page break, not a paragraph.
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/**
+ * Turns a parser failure into one of our reason codes.
+ *
+ * Every pdf.js failure that is not one of its own named exceptions arrives as
+ * a plain `Error`, so the name alone cannot tell a password-protected file
+ * from a missing worker module on the server. The message can, but a parser
+ * message may quote the document, so it is matched against fixed library
+ * text and then discarded: only the code it produces leaves this function.
+ * Nothing here returns, logs or embeds the message itself.
+ */
+function classifyExtractionError(error: unknown): ExtractionFailure {
+  if (!(error instanceof Error)) {
+    return "unreadable";
+  }
+
+  // pdf.js names these itself, and the names carry no document text.
+  if (error.name === "PasswordException") {
+    return "encrypted";
+  }
+
+  /*
+   * The worker module is missing from the deployment — see the tracing note
+   * in next.config.ts. Telling the user their resume is corrupt when our own
+   * Lambda is short a file is the wrong answer, and it cost real time once.
+   */
+  if (error.message.startsWith("Setting up fake worker failed")) {
+    return "server";
+  }
+
+  return "unreadable";
 }
 
 async function extractPdf(bytes: Uint8Array): Promise<string> {
@@ -120,15 +155,18 @@ export async function extractResumeText(
   try {
     raw = isPdf ? await extractPdf(bytes) : await extractDocx(bytes);
   } catch (error) {
+    const reason = classifyExtractionError(error);
+
     // Deliberately coarse: the error object from a parser can contain chunks
-    // of the document, so only its name is kept.
+    // of the document, so only its name and our own code are kept.
     console.error("[resumes] extraction failed", {
       kind: isPdf ? "pdf" : "docx",
       bytes: byteLength,
+      reason,
       error: error instanceof Error ? error.name : "unknown",
     });
 
-    return { ok: false, reason: "unreadable" };
+    return { ok: false, reason };
   }
 
   const text = tidy(raw);
@@ -159,5 +197,9 @@ export const EXTRACTION_MESSAGES: Record<ExtractionFailure, string> = {
   empty: "No text could be read from that file. If it is a scan, paste the text instead.",
   "too-short":
     "Only a few characters could be read. If the resume is a scanned image, paste the text instead.",
+  encrypted:
+    "That PDF is password-protected. Remove the password and upload it again, or paste the text instead.",
   unreadable: "That file could not be opened. It may be corrupt or password-protected.",
+  server:
+    "Something went wrong reading that file on our side — your file is probably fine. Please try again.",
 };
