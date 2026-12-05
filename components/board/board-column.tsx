@@ -25,9 +25,14 @@ export function BoardColumn({
   });
 
   return (
+    /*
+      A tray, a shade down from the page, so the white cards in it read as
+      objects lying on something rather than as six floating lists. The tray
+      is the only container on the board that is not a card.
+    */
     <section
       aria-labelledby={`column-${status}-heading`}
-      className="flex w-[17.5rem] shrink-0 flex-col gap-3"
+      className="flex w-[18rem] shrink-0 flex-col gap-3 rounded-2xl bg-muted/70 p-3"
     >
       {/*
         The column's identity is the mark, not coloured text: six headings in
@@ -35,30 +40,29 @@ export function BoardColumn({
       */}
       <h2
         id={`column-${status}-heading`}
-        className="flex items-center gap-2 border-b pb-2 text-sm font-medium"
+        className="flex items-center gap-2 px-1 text-sm font-medium"
       >
         <span className={cn("size-1.5 shrink-0 rounded-full", STAGE_MARK[status])} aria-hidden />
         {STATUS_LABELS[status]}
-        <span className="ml-auto text-xs font-normal text-muted-foreground">{cards.length}</span>
+        <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-normal text-muted-foreground tabular-nums">
+          {cards.length}
+        </span>
       </h2>
 
-      <SortableContext
-        items={cards.map((card) => card.id)}
-        strategy={verticalListSortingStrategy}
-      >
+      <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
         <ul
           ref={setNodeRef}
           className={cn(
-            "flex min-h-28 flex-col gap-2 rounded-md border border-dashed p-1.5 transition-colors",
-            isOver ? "border-ring bg-accent" : "border-transparent",
+            "flex min-h-28 flex-1 flex-col gap-2 rounded-xl p-1 transition-colors duration-200",
+            isOver ? "bg-accent ring-2 ring-ring/40 ring-inset" : "bg-transparent",
           )}
         >
-          {cards.map((card) => (
-            <BoardCard key={card.id} card={card} onMove={onMove} />
+          {cards.map((card, index) => (
+            <BoardCard key={card.id} card={card} index={index} onMove={onMove} />
           ))}
 
           {cards.length === 0 ? (
-            <li className="px-2 py-6 text-center text-xs text-muted-foreground">
+            <li className="flex flex-1 items-center justify-center px-2 py-6 text-center text-xs text-muted-foreground">
               Nothing here
             </li>
           ) : null}
